@@ -1,0 +1,74 @@
+{
+  "name": "@datacircle/trpc",
+  "version": "0.1.0",
+  "description": "Find the best GTM APIs. GTM means go-to-market. GTM APIs are the APIs sales and marketing teams use. This package is a tRPC router for Datacircle's open API. List every API and see which provider ranks first on each one. Search every provider's pricing plans. See where a provider ranks. No API key needed.",
+  "keywords": [
+    "trpc",
+    "trpc-router",
+    "trpc-server",
+    "router",
+    "api-client",
+    "gtm",
+    "gtm-apis",
+    "api",
+    "api-directory",
+    "api-pricing",
+    "b2b-data",
+    "data-enrichment",
+    "datacircle"
+  ],
+  "homepage": "https://datacircle.dev",
+  "bugs": {
+    "url": "https://github.com/waynehamadi/trpc-datacircle/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/waynehamadi/trpc-datacircle.git"
+  },
+  "license": "MIT",
+  "author": "Datacircle <wayne@datacircle.dev> (https://datacircle.dev)",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.cts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "tsup && node --test test/stand.test.ts && tsc -p tsconfig.json",
+    "test:live": "node --test test/live.test.ts",
+    "prepack": "tsup"
+  },
+  "peerDependencies": {
+    "@trpc/server": ">=11.0.0 <12"
+  },
+  "devDependencies": {
+    "@trpc/client": "11.36.0",
+    "@trpc/server": "11.36.0",
+    "@types/node": "^26.6.11",
+    "tsup": "^9.0.0",
+    "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

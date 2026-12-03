@@ -13,7 +13,7 @@ This package is a tRPC router. The router has four query procedures. Each proced
 | `searchPlans({ api, query, sort, limit, offset })` | Plans that match a provider or plan name, on all APIs or on one API. You can sort them by score, provider or price | `GET /plans` |
 | `provider({ slug, plans })` | The APIs a provider sells, and the provider's rank on each API | `GET /providers/{slug}` |
 
-The router works on tRPC 11, from 11.0.0, on Node 20 or later, in tRPC's Node adapters and in its fetch adapter.
+The router works on tRPC 11 from 11.0.0 and on Node 20 or later. The router runs in tRPC's Node adapters and in tRPC's fetch adapter.
 
 ## Install
 
@@ -38,9 +38,9 @@ export const appRouter = t.router({
 export type AppRouter = typeof appRouter
 ```
 
-To add the four procedures at the top of your router, use `t.mergeRouters(yourRouter, datacircleRouter(t))`.
+You can also put the four Datacircle procedures at the top level of your router. Use `t.mergeRouters(yourRouter, datacircleRouter(t))`. The procedures then sit without the datacircle key.
 
-## Call it from your client
+## Call the router from your client
 
 ```ts
 import { createTRPCClient, httpBatchLink } from '@trpc/client'
@@ -51,7 +51,7 @@ const trpc = createTRPCClient<AppRouter>({ links: [httpBatchLink({ url: 'http://
 const best = await trpc.datacircle.bestPlans.query({ slug: 'email-finder', limit: 3 })
 ```
 
-`best.plans` holds the three best plans to find a person's work email. Each plan has a rank, a provider, a score, a price per 1,000 emails and a page on datacircle.dev. Inputs and outputs are typed.
+`best.plans` holds the three best plans to find a person's work email. Each plan has a rank, a provider, a score, a price per 1,000 emails and a page on datacircle.dev. You get typed inputs and outputs.
 
 On the server, call the router with `t.createCallerFactory(appRouter)`:
 
@@ -62,27 +62,27 @@ const apis = await caller.datacircle.listApis()
 
 ## Inputs
 
-The router checks each input before it calls the API, with the API's own rules and words.
+The router checks each input before calling the API. The router uses the API's own rules and wording.
 
 | Input | Rule |
 | --- | --- |
-| `slug` | Required. An API's slug from `listApis`, like `email-finder`. A provider's slug, like `bright-data` |
-| `limit` | A whole number from 1 to 50. 10 when left out |
-| `offset` | A whole number, 0 or more. 0 when left out |
+| `slug` | Required. An API's slug from `listApis`, like `email-finder`, or a provider's slug, like `bright-data` |
+| `limit` | A whole number from 1 to 50. 10 by default |
+| `offset` | A whole number, 0 or more. 0 by default |
 | `sort` | `score` (the default), `provider` or `price` |
 | `plans` | `all` (the default), `best` or `none` |
-| `api`, `query` | Strings. `query` finds plans whose provider or plan name has every word |
+| `api`, `query` | Strings. `query` finds plans with each word of `query` in the provider name or plan name |
 
 ## Errors
 
-A call that fails throws a `TRPCError` with the API's words as its message.
+A call that fails throws a `TRPCError` with the API's error text as the message.
 
 | Case | Code | Status |
 | --- | --- | --- |
-| A bad input, or the API refuses the call, like a limit over 50 | `BAD_REQUEST` | 400 |
-| No API or provider has the slug | `NOT_FOUND` | 404 |
-| More than 60 calls in a minute from your server, after one retry at the API's wait time | `TOO_MANY_REQUESTS` | 429 |
-| The API fails or can't be reached | `BAD_GATEWAY` | 502 |
+| A bad input or a refused call, such as a limit over 50 | `BAD_REQUEST` | 400 |
+| No API or provider matches the requested slug | `NOT_FOUND` | 404 |
+| More than 60 calls in a minute from your server. The router retries once after the API's wait time | `TOO_MANY_REQUESTS` | 429 |
+| The API fails or your server can't reach the API | `BAD_GATEWAY` | 502 |
 | No answer within `timeout` | `GATEWAY_TIMEOUT` | 504 |
 
 The error's `cause` is a `DatacircleError`. `cause.body` is the API's answer. On an unknown API slug, `cause.body.slugs` holds the list of every API slug. On a 429, `cause.retryAfter` holds the API's wait in seconds. To send the slugs to your client, add them in your error formatter:
@@ -98,7 +98,7 @@ const t = initTRPC.create({
 })
 ```
 
-A client that leaves before the answer stops the call to the API.
+Your client may close the connection before the answer. The router then stops the call to the API.
 
 ## Options
 
@@ -111,7 +111,7 @@ datacircleRouter(t, {
 })
 ```
 
-To call the API outside tRPC, or to share one client, use `DatacircleClient`:
+Use `DatacircleClient` to call the API outside tRPC. Pass the same client to the router so your code and the router share one client:
 
 ```ts
 import { DatacircleClient, datacircleRouter } from '@datacircle/trpc'
@@ -123,7 +123,7 @@ const router = datacircleRouter(t, { client })
 
 ## Ask for less
 
-`provider({ slug })` gives every plan of the provider on each API. For a big provider, the answer is many megabytes. Pass `plans: 'best'` to get the provider's best plan on each API. Pass `plans: 'none'` to get the ranks alone.
+`provider({ slug })` gives every plan of the provider on each API. For a big provider, the answer is many megabytes. Pass `plans: 'best'` to get the provider's best plan on each API. Pass `plans: 'none'` to get the provider's rank on each API, with no plans.
 
 ## Links
 

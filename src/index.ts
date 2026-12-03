@@ -9,7 +9,7 @@ import type { AnyProcedureBuilder, BuiltRouter } from '@trpc/server/unstable-cor
 export const BASE_URL = 'https://api.datacircle.dev/v1'
 
 /** This package's version, sent in each call's User-Agent. */
-export const VERSION = '0.1.0'
+export const VERSION = '0.1.1'
 
 const HEADERS = { Accept: 'application/json', 'Accept-Encoding': 'gzip', 'User-Agent': `datacircle-trpc/${VERSION}` }
 
